@@ -34,7 +34,8 @@ EXPERIMENT = "lec08-gate"
 
 # 回答の中の出典「第N回・PDF p.N」。N（回）を取り出す
 CITATION = re.compile(r"第\s*(\d+)\s*回\s*[・･、,]?\s*PDF\s*p\.?\s*\d+")
-CHECK_NAMES = {"citation": "出典", "searched": "検索", "no_search_error": "検索エラーなし", "expected_lecture": "根拠の回"}
+CHECK_NAMES = {"citation": "出典", "searched": "検索", "no_search_error": "検索エラーなし", "expected_lecture": "根拠の回",
+               "cited_pages_retrieved": "出典のページ"}
 
 # 答えを決めるもの（モデル・指示・参照データ・行動・物差し）と、run に記録する項目の対応
 CATEGORIES = {
@@ -158,11 +159,22 @@ def check_answer(answer: str, called: list[str], search_errors: list[str], expec
     """
     cited = {int(n) for n in CITATION.findall(answer)}
     # TODO(第8回 宿題・実装): 回答に書いたページが retrieved に含まれるかを確かめるルールを足そう
+    lecture_matches = list(CITATION.finditer(answer))
+    cited_pages: set[tuple[int, int]] = set()
+
+    for i, match in enumerate(lecture_matches):
+        lecture = int(match.group(1))
+        end = lecture_matches[i + 1].start() if i + 1 < len(lecture_matches) else len(answer)
+        segment = answer[match.start():end]
+        pages_text = re.split(r"[。；;\n]", segment, maxsplit=1)[0]
+        cited_pages.update((lecture, int(page)) for page in re.findall(r"p\.?\s*(\d+)", pages_text))
+
     return {
-        "citation": bool(cited),
+        "citation": bool(cited_pages),
         "searched": "search_materials" in called,
         "no_search_error": not search_errors,
         "expected_lecture": expect_lecture in cited,
+        "cited_pages_retrieved": bool(cited_pages) and cited_pages <= retrieved,
     }
 
 
@@ -247,6 +259,7 @@ def summarize(rounds: list[list[dict]]) -> dict:
         "pass_rate": statistics.mean(r["passed"] for r in flat),
         "citation_rate": rate("citation"),
         "expected_lecture_rate": rate("expected_lecture"),
+        "cited_pages_retrieved_rate": rate("cited_pages_retrieved"),
         "search_error_rate": 1 - rate("no_search_error"),
         "requests_per_question": per_question("requests"),
         "searches_per_question": per_question("searches"),

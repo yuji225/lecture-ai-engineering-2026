@@ -36,7 +36,7 @@
 
 <!-- 実装・発展で書きます。基礎でも、演習の STEP 3 を行ったときは書いてかまいません。 -->
 
-- 変えた 1 か所：システムプロンプトに「教材が回答の大部分を支えている場合でも、検索で返った教材にない手順・コマンド・推奨は、一般知識による補足だと明記する」を追加した。
+- 変えた 1 か所：システムプロンプトに「Even when the materials support most of the answer, label any step, command, or recommendation that does not appear in the retrieved materials as a general-knowledge supplement.（教材が回答の大部分を支えている場合でも、検索で返った教材にない手順・コマンド・推奨は、一般知識による補足だと明記する。）」を追加した。
 - 比べた質問：gitのブランチで編集した内容をmainに反映させる方法を知りたい。
 - 変更前の回答（要点）とトレースの `prompt=`：GitHubでPRを作成する方法と、ローカルでmainにmergeする方法、コンフリクトが起きた場合の対処を回答した。[prompt=657aa0594389]
 - 変更後の回答（要点）とトレースの `prompt=`：変更前の回答とほぼ同じだった。[prompt=e8bc154203bc]
